@@ -23,6 +23,7 @@ import { simulateFlight, typicalSpinForLoft, type FlightResult } from '@/domain/
 import type { BallFix, GrayFrame, ShotMeasurement } from '@/domain/tracking';
 import { useTheme } from '@/hooks/use-theme';
 import { analysisSize, ClipFrames, deleteQuietly, type ClipGeometry } from '@/services/clipFrames';
+import { useCanUse } from '@/services/purchases';
 import { analyzeClip, calibrateOnBall, type CameraTracerData, type PracticeSetup } from '@/services/practiceAnalysis';
 import { useTracerStyle } from '@/hooks/use-tracer';
 import { dispatch, newId, useAppState } from '@/state/store';
@@ -58,6 +59,21 @@ interface SessionShot {
 
 export default function PracticeScreen() {
   const caps = useMemo(() => getHighSpeedCapabilities(), []);
+  const allowed = useCanUse('practiceMode');
+  if (!allowed) {
+    return (
+      <Screen>
+        <Stack.Screen options={{ title: 'Practice mode' }} />
+        <Card>
+          <ThemedText type="smallBold">⭐ Practice mode is part of Premium</ThemedText>
+          <ThemedText type="small" themeColor="textSecondary">
+            Measure ball speed, launch angle and carry on every shot with your phone&apos;s 240 fps camera.
+          </ThemedText>
+          <Button title="See Premium" onPress={() => router.replace({ pathname: '/premium', params: { feature: 'practiceMode' } })} />
+        </Card>
+      </Screen>
+    );
+  }
   if (!isHighSpeedCameraAvailable) {
     return (
       <Screen>

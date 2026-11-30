@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { View } from 'react-native';
 
@@ -48,12 +49,12 @@ export default function TracersScreen() {
             <Row style={{ justifyContent: 'space-between' }}>
               <ThemedText style={{ flex: 1 }}>
                 <ThemedText type="smallBold">
-                  {isUnlocked ? '' : '🔒 '}
+                  {isUnlocked ? '' : style.premium ? '⭐ ' : '🔒 '}
                   {style.name}
                 </ThemedText>
                 {'\n'}
                 <ThemedText type="small" themeColor="textSecondary">
-                  {isUnlocked ? 'Unlocked' : style.hint}
+                  {isUnlocked ? (style.premium ? 'Premium' : 'Unlocked') : style.hint}
                 </ThemedText>
               </ThemedText>
               {isUnlocked && !inUse ? (
@@ -62,6 +63,12 @@ export default function TracersScreen() {
                 <ThemedText type="smallBold" themeColor="tint">
                   In use ✓
                 </ThemedText>
+              ) : style.premium ? (
+                <Button
+                  title="Get Premium"
+                  variant="secondary"
+                  onPress={() => router.push({ pathname: '/premium', params: { feature: 'premiumTracerStyles' } })}
+                />
               ) : null}
             </Row>
           </Card>

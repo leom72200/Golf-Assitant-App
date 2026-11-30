@@ -24,6 +24,8 @@ export interface TracerStyle {
   /** A second thin line drawn on top. */
   core?: string;
   landing: 'dot' | 'ring' | 'star' | 'burst';
+  /** Comes with Premium rather than being earned. */
+  premium?: boolean;
 }
 
 export interface UnlockContext {
@@ -34,6 +36,8 @@ export interface UnlockContext {
   brokeRecord: boolean;
   shotCount: number;
   roundsFinished: number;
+  /** Premium features are usable (subscribed, or the paywall is off). */
+  premium: boolean;
 }
 
 interface StyleDef extends TracerStyle {
@@ -165,6 +169,31 @@ const STYLES: StyleDef[] = [
     landing: 'burst',
     unlocked: (c) => c.level >= 5 && c.completedCount >= 10,
   },
+  {
+    id: 'aurora',
+    name: 'Aurora',
+    hint: 'Included with Premium',
+    colors: ['#00E5FF', '#7C4DFF', '#FF4081'],
+    width: 4,
+    glow: 'rgba(124,77,255,0.45)',
+    core: '#FFFFFF',
+    comet: true,
+    landing: 'star',
+    premium: true,
+    unlocked: (c) => c.premium,
+  },
+  {
+    id: 'gold-24k',
+    name: '24K Gold',
+    hint: 'Included with Premium',
+    colors: ['#FFF3B0', '#FFC107', '#FF8F00'],
+    width: 4.5,
+    glow: 'rgba(255,193,7,0.5)',
+    core: '#FFFDE7',
+    landing: 'burst',
+    premium: true,
+    unlocked: (c) => c.premium,
+  },
 ];
 
 export const TRACER_STYLES: TracerStyle[] = STYLES.map(({ unlocked: _u, ...style }) => style);
@@ -173,7 +202,12 @@ export const DEFAULT_TRACER = 'classic';
 export const tracerById = (id: string | undefined): TracerStyle =>
   TRACER_STYLES.find((s) => s.id === id) ?? TRACER_STYLES[0];
 
-export function unlockContext(rounds: Round[], attempts: ChallengeAttempt[], shots: Shot[]): UnlockContext {
+export function unlockContext(
+  rounds: Round[],
+  attempts: ChallengeAttempt[],
+  shots: Shot[],
+  premium = false,
+): UnlockContext {
   const { ids, count } = completedChallenges(rounds, attempts, shots);
   const points = totalPoints(rounds, attempts, shots);
   return {
@@ -184,6 +218,7 @@ export function unlockContext(rounds: Round[], attempts: ChallengeAttempt[], sho
     brokeRecord: hasBrokenRecord(shots),
     shotCount: shots.length,
     roundsFinished: rounds.filter((r) => r.finishedAt).length,
+    premium,
   };
 }
 

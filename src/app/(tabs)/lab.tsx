@@ -8,6 +8,7 @@ import { ShotTracer } from '@/components/shot-tracer';
 import { useTracerStyle } from '@/hooks/use-tracer';
 import { Button, Card, Chips, NumberField, num, Row, Screen, SectionTitle, Stat, StatGrid } from '@/components/ui';
 import { airDensity, simulateFlight, typicalSpinForLoft } from '@/domain/launch';
+import { useCanUse } from '@/services/purchases';
 import { useAppState } from '@/state/store';
 
 export default function ShotLabScreen() {
@@ -25,6 +26,7 @@ export default function ShotLabScreen() {
   const [temp, setTemp] = useState('70');
   const [altitude, setAltitude] = useState('0');
   const tracerStyle = useTracerStyle();
+  const practiceAllowed = useCanUse('practiceMode');
 
   const spinRpm = num(spin) ?? typicalSpinForLoft(club?.loft ?? 31);
   const flight = useMemo(() => {
@@ -59,7 +61,14 @@ export default function ShotLabScreen() {
           speed, launch angle and carry automatically — nothing is saved unless you want it. Android phones with a
           high-speed camera mode (e.g. Galaxy S21 and newer); needs the app build, not Expo Go.
         </ThemedText>
-        <Button title="Start practice mode" onPress={() => router.push('/lab/practice')} />
+        <Button
+          title={practiceAllowed ? 'Start practice mode' : 'Start practice mode ⭐'}
+          onPress={() =>
+            practiceAllowed
+              ? router.push('/lab/practice')
+              : router.push({ pathname: '/premium', params: { feature: 'practiceMode' } })
+          }
+        />
       </Card>
 
       <Card>

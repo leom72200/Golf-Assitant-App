@@ -26,6 +26,7 @@ import { clubStats, typicalCarryForLoft } from '@/domain/clubs';
 import { ImpactDetector } from '@/domain/impactDetector';
 import type { Point2 } from '@/domain/tracerProjection';
 import type { ShotShape, TracerMatch, TracerTestRecord } from '@/domain/tracerTests';
+import { useCanUse } from '@/services/purchases';
 import { keepClip } from '@/services/tracerTestStore';
 import type { GrayFrame } from '@/domain/tracking';
 import { useTheme } from '@/hooks/use-theme';
@@ -111,6 +112,7 @@ export default function ShotTracerScreen() {
   const [shape, setShape] = useState<TracerShape>();
   const [replayKey, setReplayKey] = useState(0);
   const [saved, setSaved] = useState<{ video?: boolean; shot?: boolean }>({});
+  const canSaveVideo = useCanUse('tracerVideoSave');
   // Field-test mode: keep each clip with what was detected and what really happened.
   const testMode = useAppState((s) => s.preferences.tracerTestMode);
   const testCamera = useAppState((s) => s.preferences.testCamera);
@@ -405,6 +407,10 @@ export default function ShotTracerScreen() {
   };
   const saveVideo = async () => {
     if (!clip) return;
+    if (!canSaveVideo) {
+      router.push({ pathname: '/premium', params: { feature: 'tracerVideoSave' } });
+      return;
+    }
     try {
       const perm = await requestMediaPermissionsAsync(true);
       if (!perm.granted) {
@@ -627,7 +633,7 @@ export default function ShotTracerScreen() {
             ) : null}
             {status ? <ThemedText type="small" themeColor="warning">{status}</ThemedText> : null}
             <Row>
-              <Button title={saved.video ? 'Saved ✓' : 'Save video'} variant="secondary" onPress={saveVideo} disabled={saved.video} style={{ flex: 1 }} />
+              <Button title={saved.video ? 'Saved ✓' : canSaveVideo ? 'Save video' : 'Save video ⭐'} variant="secondary" onPress={saveVideo} disabled={saved.video} style={{ flex: 1 }} />
               <Button title={saved.shot ? 'Saved ✓' : 'Save shot'} variant="secondary" onPress={saveShot} disabled={saved.shot} style={{ flex: 1 }} />
             </Row>
             <Row>

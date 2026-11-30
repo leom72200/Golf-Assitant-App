@@ -45,6 +45,13 @@ describe('tracer unlocks', () => {
     expect(ids).toEqual(expect.arrayContaining(['comet', 'record', 'ice']));
   });
 
+  it('premium styles come with Premium, not from achievements', () => {
+    expect(unlockedTracerIds(unlockContext([], [], []))).not.toContain('aurora');
+    const ids = unlockedTracerIds(unlockContext([], [], [], true));
+    expect(ids).toEqual(expect.arrayContaining(['classic', 'aurora', 'gold-24k']));
+    expect(TRACER_STYLES.filter((s) => s.premium).map((s) => s.id)).toEqual(['aurora', 'gold-24k']);
+  });
+
   it('every style has a unique id and the default resolves', () => {
     expect(new Set(TRACER_STYLES.map((s) => s.id)).size).toBe(TRACER_STYLES.length);
     expect(tracerById('nope').id).toBe('classic');

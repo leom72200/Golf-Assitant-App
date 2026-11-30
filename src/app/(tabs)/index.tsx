@@ -8,6 +8,7 @@ import { dailyChallenges, roundChallengeById, totalPoints } from '@/domain/chall
 import { roundRecords } from '@/domain/records';
 import { formatToPar, summarizeRound } from '@/domain/scoring';
 import { activeRound } from '@/state/reducer';
+import { usePremium } from '@/services/purchases';
 import { useAppState } from '@/state/store';
 
 export default function HomeScreen() {
@@ -15,6 +16,7 @@ export default function HomeScreen() {
   const shots = useAppState((s) => s.shots);
   const clubs = useAppState((s) => s.clubs);
   const attempts = useAppState((s) => s.attempts);
+  const premium = usePremium();
 
   const live = useMemo(() => activeRound({ rounds }), [rounds]);
   const finished = useMemo(() => rounds.filter((r) => r.finishedAt), [rounds]);
@@ -72,6 +74,20 @@ export default function HomeScreen() {
         <ThemedText type="small" themeColor="textSecondary">
           Film from behind and watch every shot back with a tracer following the ball down the fairway.
         </ThemedText>
+      </Card>
+
+      <Card onPress={() => router.push('/premium')}>
+        <Row style={{ justifyContent: 'space-between' }}>
+          <ThemedText type="smallBold">⭐ Premium</ThemedText>
+          <ThemedText type="small" themeColor="tint">
+            {premium.status === 'disabled' ? 'Testing: all unlocked' : premium.isPremium ? 'Active ✓' : 'Try it ›'}
+          </ThemedText>
+        </Row>
+        {!premium.isPremium && premium.status !== 'disabled' ? (
+          <ThemedText type="small" themeColor="textSecondary">
+            240 fps practice mode, saving Shot Tracer videos, exclusive tracers and more.
+          </ThemedText>
+        ) : null}
       </Card>
 
       <SectionTitle>Your game</SectionTitle>

@@ -1,10 +1,16 @@
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import { useEffect } from 'react';
 import { useColorScheme } from 'react-native';
 
 import { UnlockWatcher } from '@/components/unlock-watcher';
 import { Colors } from '@/constants/theme';
+import { initPurchases } from '@/services/purchases';
 
 export default function RootLayout() {
+  // Subscriptions (does nothing while the paywall is switched off for testing).
+  useEffect(() => {
+    initPurchases();
+  }, []);
   const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
   const base = scheme === 'dark' ? DarkTheme : DefaultTheme;
   const colors = Colors[scheme];
@@ -26,6 +32,7 @@ export default function RootLayout() {
         <Stack.Screen name="round/new" options={{ title: 'New round', presentation: 'modal' }} />
         <Stack.Screen name="round/[id]" options={{ title: 'Scorecard' }} />
         <Stack.Screen name="records" options={{ title: 'Personal records' }} />
+        <Stack.Screen name="premium" options={{ title: 'Premium', presentation: 'modal' }} />
         <Stack.Screen name="tracers" options={{ title: 'Tracer locker' }} />
         <Stack.Screen name="tracer" options={{ title: 'Shot Tracer', headerShown: false }} />
         <Stack.Screen name="tracer-tests" options={{ title: 'Tracer tests' }} />

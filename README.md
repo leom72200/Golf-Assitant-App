@@ -163,6 +163,43 @@ tells you when you earn one.
 Unlocks are worked out from your rounds, sessions and shots (`src/domain/tracerStyles.ts`), so they
 always match your history.
 
+## Premium (paywall)
+
+Premium is a subscription (suggested $4.99/month or $39.99/year with a 7-day free trial; the real
+prices are whatever you set in the stores). It currently includes the 240 fps practice mode
+(Android), saving Shot Tracer videos, and the Aurora and 24K Gold tracer styles. Locked features
+show a ⭐ and open the paywall (**Home → ⭐ Premium**, or `/premium`).
+
+**Testing builds have everything unlocked.** The switch is the build setting `EXPO_PUBLIC_PAYWALL`:
+`off` in the `development` and `preview` profiles (and by default), `on` in `production`
+(see `eas.json`).
+
+### Turning it on for the store
+
+1. **Create the subscription in each store.**
+   - Google Play Console → your app → Monetize → Subscriptions: a `premium` subscription with a
+     monthly and a yearly base plan, each with a 7-day free-trial offer. (Play needs a build uploaded
+     to a testing track first.)
+   - App Store Connect → your app → Subscriptions: a "Premium" group with monthly and yearly
+     products and a 1-week free-trial introductory offer.
+2. **Set up RevenueCat** (free up to $2,500/month in revenue): create a project, add the Android app
+   (`com.golfassistant.app`, with a Play service-account key) and the iOS app (same bundle id, with an
+   App Store Connect in-app purchase key). Import the products, create an entitlement called
+   **`premium`** attached to them, and make a **current** offering with the monthly and yearly packages.
+3. **Add the keys and links** in expo.dev → your project → Environment variables (production):
+   `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (RevenueCat → API keys →
+   public app keys), `EXPO_PUBLIC_TERMS_URL` and `EXPO_PUBLIC_PRIVACY_URL` (the stores require both for
+   subscriptions). See `.env.example`.
+4. **Build** with `--profile production`.
+
+**Trying the paywall before launch:** put `EXPO_PUBLIC_PAYWALL=on` and a RevenueCat Test Store key
+(`EXPO_PUBLIC_REVENUECAT_TEST_KEY`) in `.env.local`; purchases are simulated, and this works in Expo Go
+too. For real-store tests, use Google Play license testers and Apple sandbox accounts.
+
+**Making another feature premium:** add it to `PREMIUM_FEATURES` in `src/domain/premium.ts` (set
+`status: 'available'` once it's built, so the paywall lists it), then check
+`useCanUse('<feature>')` and send locked users to `/premium?feature=<feature>`.
+
 ## Build for your phone (Android)
 
 Practice mode contains custom native code, so it doesn't run in Expo Go. Build the app once with
@@ -208,6 +245,7 @@ src/
     tracers.tsx           Tracer locker
     tracer.tsx            Shot Tracer (film from behind, replay with tracer)
     tracer-tests.tsx      Field-test records, summary and export
+    premium.tsx           Paywall
     course/[id]/…         Course overview + GPS hole map
     round/…               New round + live scorecard
   domain/                 Pure TypeScript logic, no React, fully unit tested
@@ -223,11 +261,13 @@ src/
     shotFlight.ts         Rebuild a flight for any logged shot (for replays)
     behindCamera.ts       Shot Tracer perspective camera (ball + target taps) and tracer flight
     behindDetect.ts       Start line from the ball's first appearance in behind-the-player video
+    premium.ts            Premium features and access rules
     tracking.ts           Ball detection + flight tracking on grayscale frames
     shotAnalyzer.ts       Per-shot analysis plan (coarse scan, fine frames, fit)
     impactDetector.ts     Hears the impact in microphone levels
   state/                  App state (reducer + on-device persistence via expo-sqlite)
   services/courseApi.ts   Network calls to Overpass / Nominatim
+  services/purchases.ts   Subscriptions via RevenueCat (off in testing builds)
   components/             Shared UI
 modules/highspeed-camera/ Local native module: Android 240 fps preview + recording (Kotlin)
 scripts/                  validate-tracking-video.ts (end-to-end check with ffmpeg),
